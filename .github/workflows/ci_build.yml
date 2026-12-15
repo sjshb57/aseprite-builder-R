@@ -38,11 +38,10 @@ jobs:
 
       - name: Install Skia (Windows)
         working-directory: aseprite
-        shell: bash
+        shell: pwsh
         run: |
-          choco install wget -y --no-progress
-          wget https://github.com/aseprite/skia/releases/download/m124-08a5439a6b/Skia-Windows-Release-x64.zip
-          unzip Skia-Windows-Release-x64.zip -d skia
+          Invoke-WebRequest -Uri 'https://github.com/aseprite/skia/releases/download/m124-08a5439a6b/Skia-Windows-Release-x64.zip' -OutFile 'Skia-Windows-Release-x64.zip'
+          Expand-Archive -Path 'Skia-Windows-Release-x64.zip' -DestinationPath 'skia'
 
       - uses: aseprite/get-ninja@main
       - uses: ilammy/msvc-dev-cmd@v1.13.0
