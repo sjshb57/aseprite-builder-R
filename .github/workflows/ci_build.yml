@@ -60,6 +60,7 @@ jobs:
           cmake -S . -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=${{ env.BUILD_TYPE }} \
             -DENABLE_TESTS=OFF \
+            -DENABLE_I18N_STRINGS=ON \
             -DENABLE_SCRIPTING=$enable_scripting \
             -DENABLE_CCACHE=$enable_ccache \
             -DLAF_BACKEND=$laf_backend \
@@ -80,6 +81,27 @@ jobs:
           
           find . -mindepth 1 ! \( -name 'aseprite.exe' -o -name 'data' -prune \) -exec rm -rf {} +
 
+      - name: Verify bundled translations
+        working-directory: aseprite/build/bin
+        shell: bash
+        run: |
+          strings_dir=data/strings.git
+
+          translation_found=false
+          for translation in "$strings_dir"/*.ini; do
+            if [[ "${translation##*/}" != en.ini && -f "$translation" ]] &&
+                grep -Eq '^[[:space:]]*\[[^]]+\]' "$translation"; then
+              translation_found=true
+              break
+            fi
+          done
+          if [[ "$translation_found" != true ]]; then
+            echo "No non-English translation content found in $strings_dir" >&2
+            exit 1
+          fi
+
+          # Keep translations and licensing files; omit only Git metadata.
+          rm -rf "$strings_dir/.git"
       - name: Make portable zip
         working-directory: aseprite/build/bin
         run: |
